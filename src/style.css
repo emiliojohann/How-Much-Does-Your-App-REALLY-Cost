@@ -1,0 +1,270 @@
+#app-cost {
+  color-scheme: dark;
+  color: #eef2f7;
+  font:
+    16px/1.5 "Instrument Sans Variable",
+    Arial,
+    sans-serif;
+  --line: 1px solid #293853;
+  --blue: #b9ccff;
+  --dim: #afbbce;
+  overflow-wrap: anywhere;
+}
+#app-cost * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#app-cost [hidden] {
+  display: none !important;
+}
+#app-cost h1 {
+  font-size: clamp(1.8rem, 5vw, 2.32rem);
+  line-height: 1.1;
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  max-width: none;
+  text-wrap: balance;
+  margin: 12px 0;
+}
+#app-cost h2 {
+  font-size: 1.23rem;
+  letter-spacing: -0.03em;
+  font-weight: 590;
+  margin: 0;
+}
+#app-cost h3 {
+  font-size: 1.05rem;
+  margin: 20px 0 4px;
+}
+#app-cost small,
+#app-cost #status,
+#app-cost legend,
+#app-cost #cards span {
+  font:
+    400 0.72rem/1.6 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+#app-cost p {
+  color: var(--dim);
+  margin: 10px 0;
+  font-size: 0.94rem;
+}
+#app-cost header {
+  margin: 20px 0 24px;
+}
+#app-cost .actions,
+#app-cost .bar,
+#app-cost .pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#app-cost .bar,
+#app-cost .pair {
+  justify-content: space-between;
+}
+#app-cost button,
+#app-cost input,
+#app-cost select,
+#app-cost textarea {
+  font: inherit;
+  color: inherit;
+  padding: 9px 11px;
+  background: #090e18;
+  border: 1px solid #384a68;
+  border-radius: 5px;
+  min-height: 44px;
+}
+#app-cost button,
+#app-cost summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+#app-cost button {
+  font-size: 0.9rem;
+  color: var(--blue);
+}
+#app-cost button[aria-pressed="true"] {
+  background: #b9ccff;
+  color: #090e18;
+}
+#app-cost button:hover,
+#app-cost summary:hover {
+  border-color: #8faeff;
+  color: white;
+  background: #192946;
+}
+#app-cost :focus-visible {
+  outline: 2px solid #92b1ff;
+  outline-offset: 2px;
+}
+#app-cost #status {
+  color: var(--dim);
+  margin: 12px 0;
+}
+#app-cost section,
+#app-cost details,
+#app-cost #cards .pair {
+  padding: clamp(14px, 3vw, 22px);
+  border: var(--line);
+  background: #0b1220;
+  margin: 12px 0;
+  border-radius: 8px;
+}
+#app-cost .grid,
+#app-cost #cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+#app-cost label {
+  font-size: 0.86rem;
+  color: #cfdaeb;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+#app-cost input,
+#app-cost select,
+#app-cost textarea {
+  width: 100%;
+  font-size: 1rem;
+  color: #fff;
+}
+#app-cost .actions label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  border: var(--line);
+  padding: 10px 12px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 0.95rem;
+}
+#app-cost input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: #91b0ff;
+  margin: 0;
+}
+#app-cost .actions label:has(:checked) {
+  background: #162744;
+  border-color: #6f97ff;
+}
+#app-cost #cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#app-cost #cards .pair {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  justify-content: stretch;
+}
+#app-cost #cards strong {
+  font-size: clamp(1.25rem, 4.7vw, 2rem);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+}
+#app-cost .positive {
+  color: #82e5bb;
+}
+#app-cost .negative,
+#app-cost #error {
+  color: #ffa095;
+}
+#app-cost #results {
+  margin-block: 28px 12px;
+}
+#app-cost .pair,
+#app-cost td,
+#app-cost th {
+  padding: 10px 0;
+  border-bottom: var(--line);
+  font-variant-numeric: tabular-nums;
+}
+#app-cost details {
+  padding: 0 14px;
+}
+#app-cost summary {
+  padding: 16px 0;
+  color: var(--blue);
+}
+#app-cost details[open] {
+  padding-bottom: 14px;
+}
+#app-cost fieldset {
+  border: var(--line);
+  margin: 16px 0;
+  padding: 12px;
+}
+#app-cost table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.91rem;
+}
+#app-cost th:first-child,
+#app-cost td:first-child {
+  text-align: left;
+}
+#app-cost #growth {
+  overflow-x: auto;
+}
+#app-cost td,
+#app-cost th {
+  padding-right: 8px;
+  white-space: nowrap;
+}
+#app-cost textarea {
+  min-height: 120px;
+  margin: 10px 0;
+}
+#app-cost details .actions,
+#app-cost details label {
+  margin: 10px 0;
+}
+#app-cost .fine {
+  font-size: 0.8rem;
+  margin-top: 24px;
+}
+#app-cost a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+@media (max-width: 580px) {
+  #app-cost .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #app-cost .grid > :last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  #app-cost .bar {
+    gap: 12px;
+  }
+  #app-cost .actions {
+    gap: 5px;
+  }
+  #app-cost button {
+    padding: 8px;
+  }
+  #app-cost table {
+    font-size: 0.78rem;
+  }
+  #app-cost #cards span {
+    font-size: 0.66rem;
+  }
+}
+@media (max-width: 365px) {
+  #app-cost .grid {
+    grid-template-columns: 1fr;
+  }
+}

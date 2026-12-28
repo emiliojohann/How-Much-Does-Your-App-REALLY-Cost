@@ -1,7 +1,9 @@
-# Keep your project private
+# Privacy and safety
 
-Open a trusted copy of index.html locally. The calculator runs in your browser, without analytics, remote fonts or billing connections. Source and credit links open external websites only when clicked. Refreshing discards edits. Clipboard and browser history are controlled by your device.
+Use a reviewed copy of index.html. The offline edition contains no analytics or remote dependencies. Only source links open external sites. Calculations run in the browser. A host site may use its own analytics.
 
-Agent assistance is optional. Only use a sanitized copy with a trusted local agent in a read-only workspace. Disable commands, network and integrations. Remove secrets, signing files, hidden files, customer data and links first. A cloud agent may send context to its provider. Import generic cost rows only, never invoices or code. Check every rate against your own plan. A prompt is not a sandbox.
+Edits are temporary unless you save or export. Local profiles are unencrypted and accessible to scripts on the same origin. Browser storage for local files can disappear or be unavailable. Export a backup, keep it private and do not use sensitive identifiers. Deleting a saved profile does not erase exported copies.
 
-Report security concerns privately to [Emilio](https://x.com/emeeliojohann). Never publish private data in issues, examples or screenshots.
+Use the optional agent prompt only with a sanitized copy and a trusted read-only agent. Disable commands, uploads and network access. A prompt is not a sandbox. Cloud agents may send data to their provider. Never paste source files, tokens or customer records. Check generated numbers before relying on them.
+
+Report security issues privately via GitHub rather than posting real financial information or secrets in an issue.
