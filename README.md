@@ -2,11 +2,11 @@
 
 # How much does your app REALLY cost?
 
-**[Open the calculator](https://emiliojohann.com/tools/app-cost-calculator/)** · [Download the ZIP](https://github.com/emiliojohann/How-Much-Does-Your-App-REALLY-Cost/archive/refs/heads/main.zip)
+**[Open the calculator](https://emiliojohann.com/tools/app-cost-calculator/)** · [Download the offline calculator](https://emiliojohann.com/tools/app-cost-calculator/calculator.html)
 
 How many paying customers would it take to make $1,000 a month after fees and bills? Try your numbers for iOS, Android, both stores or the web. No account required.
 
-To work offline, unzip the download and open `index.html` in your browser. Everything you need is in that file. Edits are temporary.
+To work offline, save the calculator as an HTML file and open it in your browser. It is the same standalone file as `index.html` in this repository. No installation needed. Your entries reset when you reload.
 
 ## 01 / Start with your app
 

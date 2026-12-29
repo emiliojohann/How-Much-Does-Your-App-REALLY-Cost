@@ -7,6 +7,11 @@ const usd = new Intl.NumberFormat("en-US", {
   }),
   money = (n) => usd.format(n),
   num = (n) => n.toLocaleString("en-US");
+function rateLabel(paid, users) {
+  if (paid > 0 && paid * 100000 < users) return "<0.001%";
+  if (paid < users && (users - paid) * 100000 < users) return ">99.999%";
+  return num(100 * paid / users) + "%";
+}
 let state = M.defaults(),
   timer;
 function node(tag, parent, text) {
@@ -251,7 +256,7 @@ function draw() {
   const setup = s.setup + registration;
   $("thisMonth").textContent = money((a.billingMonth ?? a.profit) - setup);
   $("mix").textContent = s.users
-    ? `${once ? "New sales / active users" : "Conversion rate"}: ${num(100 * s.paid / s.users)}%`
+    ? `${once ? "New sales / active users" : "Conversion rate"}: ${rateLabel(s.paid, s.users)}`
     : "";
   const salesLabel = n => num(n) + (n === 1 ? " sale" : " sales");
   const cards = $("cards");

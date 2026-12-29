@@ -221,4 +221,9 @@ edit('income',0,'web'); edit('processor',0,'3'); edit('processor',1,'0.30'); red
 edit('income',0,'ios'); eq(profit(),'$171.35');
 ids.demo.onclick(); edit('income',0,'android'); edit('income',1,'annual'); edit('income',4,'60'); ids.rc.checked=true; ids.rc.onchange(); redraw();
 eq(profit(),'$200.00'); eq(ids.thisMonth.textContent,'$2,485.00');
+ids.demo.onclick(); edit('income',2,'10000000');
+for (const [buyers, expected] of [[1,'<0.001%'],[99,'<0.001%'],[100,'0.001%'],[0,'0%'],[9999999,'>99.999%'],[10000000,'100%']]) {
+  edit('income',3,String(buyers)); redraw();
+  eq(ids.mix.textContent, 'Conversion rate: ' + expected);
+}
 console.log(`${count} financial, projection, search, validation and UI checks passed`);
