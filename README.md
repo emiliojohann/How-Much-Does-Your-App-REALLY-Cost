@@ -43,6 +43,6 @@ No package installation needed. The website uses a reviewed snapshot of the same
 
 Verify fees, usage and payouts against your own statements. These estimates exclude income tax and are not financial, legal or tax advice. No warranty or guarantee of profit.
 
-[Full disclaimer](DISCLAIMER.md) · [Privacy and security](SECURITY.md) · [MIT license](LICENSE) · [Font licenses](assets/)
+[Full disclaimer](DISCLAIMER.md) · [Privacy and security](SECURITY.md) · [MIT license](LICENSE)
 
 Made by [@emeeliojohann](https://x.com/emeeliojohann)
