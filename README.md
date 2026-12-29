@@ -12,7 +12,7 @@ To work offline, save the calculator as an HTML file and open it in your browser
 
 Choose a platform and billing period. Enter monthly active users **including paying customers**, the number who pay, and the price per billing period. For lifetime purchases, enter new sales this month, not everyone who has ever bought the app.
 
-In the example above, 50 customers pay $4.99 each. The calculator subtracts $37.43 in store fees at 15%, $10 for hosting and $8.25 for Apple's annual membership. That leaves **$193.82 per month** before income tax.
+In the example above, 50 customers pay $4.99 each. The calculator subtracts $37.43 in store fees at 15%, $10 for hosting and $8.25 for Apple's annual membership. That leaves **$193.82 per month** before taxes.
 
 ## 02 Count each cost once
 
@@ -41,7 +41,7 @@ No package installation needed. The website uses a reviewed snapshot of the same
 
 ## Before you rely on an estimate
 
-Verify fees, usage and payouts against your own statements. These estimates exclude income tax and are not financial, legal or tax advice. No warranty or guarantee of profit.
+Verify fees, usage and payouts against your own statements. These estimates exclude taxes and are not financial, legal or tax advice. No warranty or guarantee of profit.
 
 [Full disclaimer](DISCLAIMER.md) · [Privacy and security](SECURITY.md) · [MIT license](LICENSE)
 
