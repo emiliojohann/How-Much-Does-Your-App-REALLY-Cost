@@ -1,10 +1,10 @@
 const CostModel = (() => {
   'use strict';
-  const MAX_USERS = 100000;
+  const MAX_USERS = 10_000_000;
   function defaults() {
     return {
       users: 1000, paid: 50, price: 4.99, period: 'monthly', platform: 'ios', fee: 15,
-      ai: 0, hosting: 10, other: 0, annual: 99, setup: 0,
+      ai: 0, hosting: 10, other: 0, annual: 0, membership: 99, transaction: 0, setup: 0,
       rc: false, rcRate: 1, rcLimit: 2500, sw: false, swRate: 1, swLimit: 10000,
       attribution: 100, refund: 0, churn: 0, cac: 0, freeUse: 1, paidUse: 1,
       goal: 1000, rows: [], streams: []
@@ -44,7 +44,7 @@ const CostModel = (() => {
     check(['ios', 'android', 'web', 'mixed'].includes(s.platform), 'platform');
     for (const key of ['rc', 'sw']) check(typeof s[key] === 'boolean', key);
     for (const key of ['fee', 'rcRate', 'swRate', 'attribution', 'refund', 'churn']) number(s[key], key, 100);
-    for (const key of ['price', 'ai', 'hosting', 'other', 'annual', 'setup', 'rcLimit', 'swLimit',
+    for (const key of ['price', 'membership', 'transaction', 'ai', 'hosting', 'other', 'annual', 'setup', 'rcLimit', 'swLimit',
       'cac', 'freeUse', 'paidUse', 'goal']) number(s[key], key);
     table(s.rows, 7, 'rows');
     table(s.streams, 3, 'streams');
@@ -83,32 +83,48 @@ const CostModel = (() => {
       extra += cents;
       extraFees += cents * unit(rate);
     }
-    // Primary annual price is recognized monthly. Lifetime means new sales
-    // this month. Streams are fixed monthly amounts with their own commission.
-    const grossAt = p => round(price * BigInt(p), scale * months) + extra;
+    const cycles = s.spread ? 1n : months;
+    const web = s.platform === 'web';
+    const transaction = web ? unit(s.transaction) * 100n : 0n;
+    const billedAt = p => round(price * BigInt(p), scale * (months / cycles)) + extra;
     const rcOn = gross => s.rc && gross * scale > rcLimit;
     const swOn = gross => s.sw && gross * attribution > swLimit * 100n;
-    function sales(p) {
-      const gross = grossAt(p);
-      const commission = round((gross - extra) * fee + extraFees, pct);
-      const refunds = round(gross * refund, pct);
-      // Both fees apply to the full qualifying base, before refunds, not
-      // just overage. Do not round attributed revenue before testing the cap.
-      const rcFee = rcOn(gross) ? round(gross * rcRate, pct) : 0n;
-      const swFee = swOn(gross) ? round(gross * attribution * swRate, pct * pct) : 0n;
-      return {gross, commission, refunds, rcFee, swFee, net: gross - commission - refunds - rcFee - swFee};
+    const rcCharge = amount => rcOn(amount) ? round(amount * rcRate, pct) : 0n;
+    const swCharge = amount => swOn(amount) ? round(amount * attribution * swRate, pct * pct) : 0n;
+    const signed = (value, divisor) => value < 0n ? -round(-value, divisor) : round(value, divisor);
+    function sales(p, details = false) {
+      // Charge annual customers once. Apply the monthly provider threshold
+      // to the renewal cohort, not the annual total of monthly subscriptions.
+      const count = BigInt(p), billed = billedAt(p);
+      const salesTotal = round(price * count, scale) + extra * months;
+      const returned = round(salesTotal * refund, pct);
+      const fees = (salesTotal - extra * months) * fee + extraFees * months;
+      const store = round(fees * (web ? pct : pct - refund), pct * pct);
+      const processing = price ? round(transaction * count, scale) : 0n;
+      const rcTotal = (rcCharge(billed) + (cycles - 1n) * rcCharge(extra)) * (months / cycles);
+      const swTotal = (swCharge(billed) + (cycles - 1n) * swCharge(extra)) * (months / cycles);
+      const periodNet = salesTotal - returned - store - processing - rcTotal - swTotal;
+      if (!details) return periodNet;
+      const billing = s.rc || s.sw ? {
+        eligible: dollars(s.rc ? billed : round(billed * attribution, pct)),
+        invoice: dollars(s.rc ? rcCharge(billed) : swCharge(billed)),
+      } : null;
+      return {gross: round(salesTotal, months), commission: round(store + processing, months),
+        refunds: round(returned, months), rcFee: round(rcTotal, months), swFee: round(swTotal, months),
+        billing, periodNet, salesTotal};
     }
 
     // Operating amounts share a denominator (three decimal factors, annual
     // allocation and percent churn). Round the aggregate, not each meter.
     const cube = scale ** 3n, denominator = 12n * cube;
     const money = n => unit(n) * scale * scale;
-    const fixed = 12n * (money(s.ai) + money(s.hosting) + money(s.other)) + money(s.annual);
-    const replacement = unit(s.cac) * unit(s.churn) * scale * 12n;
+    const fixed = 12n * (money(s.ai) + money(s.hosting) + money(s.other)) + money(s.annual) + money(s.membership);
+    const replacement = unit(s.cac) * (s.period === 'lifetime' ? pct : unit(s.churn)) * scale * 12n;
     const meters = s.rows.map(([, base, limit, rate, free, paid, jump]) => {
       const f = unit(free) * unit(s.freeUse), d = unit(paid) * unit(s.paidUse);
       const allowance = unit(limit) * scale, baseCost = money(base), upgrade = money(jump), per = unit(rate);
       return {
+        freeBound: (f * per * 100n * months + cube - 1n) / cube,
         excess: (n, p) => BigInt(n - p) * f + BigInt(p) * d - allowance,
         cost: x => baseCost + (x > 0n ? x * per + upgrade : 0n)
       };
@@ -125,20 +141,25 @@ const CostModel = (() => {
     }
     function bill(n, p) {
       const services = [];
-      const {gross, commission, refunds, rcFee, swFee, net} = sales(p);
+      const {gross, commission, refunds, rcFee, swFee, billing, periodNet, salesTotal} = sales(p, true);
       const cost = round(operating(n, p, services), denominator);
-      const profit = net - cost;
-      return {gross: dollars(gross), commission: dollars(commission), refunds: dollars(refunds),
+      const periodCost = round(operating(n, p) * months, denominator);
+      const profit = signed(periodNet - periodCost, months);
+      const annual = months === 12n ? {
+        annualProfit: dollars(periodNet - periodCost), annualSales: dollars(salesTotal),
+        billingMonth: dollars(cycles === 1n ? profit : periodNet - cost),
+      } : {};
+      return {...annual, ...(billing ? {billing} : {}), gross: dollars(gross), commission: dollars(commission), refunds: dollars(refunds),
         rcFee: dollars(rcFee), swFee: dollars(swFee), operating: dollars(cost), profit: dollars(profit),
         margin: gross ? Number(profit) / Number(gross) * 100 : 0, services};
     }
 
     // Profit is NOT monotone. Split at every tier/fee cliff and at the point
     // where all users are paid. Within each piece unrounded profit is affine.
-    function find(targets, grow) {
+    function find(targets) {
       const pending = new Map(targets.map(t => [t, (unit(t) * 100n + scale - 1n) / scale]));
       const hits = new Map();
-      function segment(start, end, audience) {
+      function segment(start, end, audience, scaled = false) {
         if (start > end || !pending.size) return;
         const cuts = new Set([start, end + 1]);
         function split(test) {
@@ -153,22 +174,23 @@ const CostModel = (() => {
           cuts.add(b);
         }
         for (const meter of meters) split(p => meter.excess(audience(p), p) > 0n);
-        if (s.rc) split(p => rcOn(grossAt(p)));
-        if (s.sw) split(p => swOn(grossAt(p)));
+        if (s.rc) split(p => rcOn(billedAt(p)));
+        if (s.sw) split(p => swOn(billedAt(p)));
         const edges = [...cuts].sort((a, b) => a - b);
         for (let i = 1; i < edges.length && pending.size; i++) {
           const lo = edges[i - 1], hi = edges[i] - 1;
-          const base = operating(audience(lo), lo);
-          const slope = hi === lo ? 0n : operating(audience(lo + 1), lo + 1) - base;
-          const profit = p => sales(p).net - round(base + BigInt(p - lo) * slope, denominator);
+          const profit = p => sales(p) - round(operating(audience(p), p) * months, denominator);
+          // Rounding projected audience up changes costs by at most one free
+          // user's usage. Include that bound when pruning a linear segment.
+          const slack = scaled ? meters.reduce((v, m) => v + m.freeBound, 0n) : 0n;
           function visit(a, b, left, right) {
             if (!pending.size) return;
             // Gross rounding affects at most four deductions; together with
             // five independently rounded bills, error is <=5 cents per point.
             // Allow for error at both endpoints and interior before pruning.
-            const ceiling = (left > right ? left : right) + 10n;
+            const ceiling = (left > right ? left : right) + 12n + slack;
             let possible = false;
-            for (const goal of pending.values()) if (goal <= ceiling) possible = true;
+            for (const goal of pending.values()) if (goal * months <= ceiling) possible = true;
             if (!possible) return;
             if (b - a > 12) {
               const m = (a + b) >> 1;
@@ -178,25 +200,66 @@ const CostModel = (() => {
             }
             for (let p = a; p <= b && pending.size; p++) {
               const value = p === a ? left : p === b ? right : profit(p);
-              for (const [target, cents] of pending) if (value >= cents) {
+              for (const [target, cents] of pending) if (value >= cents * months) {
                 hits.set(target, p);
                 pending.delete(target);
               }
             }
           }
-          visit(lo, hi, profit(lo), profit(hi));
+          // For flat or declining margins, avoid scanning millions of identical
+          // rounding cycles. Only skip if every rounded component repeats
+          // with an integral offset and no threshold changes in this segment.
+          const left = profit(lo), right = profit(hi);
+          if (hi - lo > 4096 && right <= left) {
+            let step = 1n;
+            function align(n, d) {
+              let a = n * step, b = d;
+              if (a < 0n) a = -a;
+              while (b) [a, b] = [b, a % b];
+              step *= d / a;
+            }
+            if (scaled) align(BigInt(s.users), BigInt(s.paid));
+            align(price, scale); align(price * refund, scale * pct);
+            align(price * fee * (web ? pct : pct - refund), scale * pct * pct);
+            if (web) align(transaction, scale);
+            if (s.rc || s.sw) align(price, scale * (months / cycles));
+            if (s.rc) align(price * rcRate, scale * (months / cycles) * pct);
+            if (s.sw) align(price * attribution * swRate, scale * (months / cycles) * pct * pct);
+            if (step <= 4096n) {
+              const next = lo + Number(step);
+              const delta = (operating(audience(next), next) - operating(audience(lo), lo)) * months;
+              step = 1n; // align the number of full cycles required by costs
+              align(delta, denominator);
+              const period = step * BigInt(next - lo);
+              if (period <= 4096n && profit(lo + Number(period)) <= left) {
+                const end = lo + Number(period) - 1;
+                visit(lo, end, left, profit(end));
+                continue;
+              }
+            }
+          }
+          visit(lo, hi, left, right);
         }
       }
-      segment(0, s.users, () => s.users);
-      if (grow) segment(s.users + 1, MAX_USERS, p => p);
-      return targets.map(target => ({target, paid: hits.get(target) ?? null}));
+      // Keep today's audience for lower targets. Growth keeps the observed
+      // paid share, rounding audience up. With no sales, assume conversion
+      // of existing users first, then one new user per additional sale.
+      const audience = p => s.paid ? Math.max(s.users, Math.ceil(p * s.users / s.paid)) : Math.max(p, s.users);
+      const pivot = s.paid || s.users;
+      const cap = s.paid ? Math.floor(MAX_USERS * s.paid / s.users) : MAX_USERS;
+      segment(0, pivot, audience);
+      segment(pivot + 1, cap, audience, !!s.paid);
+      return targets.map(target => {
+        const paid = hits.get(target) ?? null;
+        return {target, paid, audience: paid === null ? null : audience(paid)};
+      });
     }
     return {bill, find};
   }
 
   function calculate(s) {
     const {bill, find} = model(s);
-    return {...bill(s.users, s.paid), breakEven: find([0], false)[0].paid};
+    return {...bill(s.users, s.paid), breakEven: find([0])[0].paid};
   }
   function scenarios(s) {
     const {bill} = model(s);
@@ -207,7 +270,7 @@ const CostModel = (() => {
     });
   }
   function goals(s) {
-    return model(s).find([...new Set([1000, 3000, 5000, 10000, s.goal])], true);
+    return model(s).find([...new Set([1000, 3000, 5000, 10000, s.goal])]);
   }
   return {calculate, scenarios, goals, validate, defaults, parseRows};
 })();

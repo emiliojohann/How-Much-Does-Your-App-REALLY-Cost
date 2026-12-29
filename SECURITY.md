@@ -1,9 +1,9 @@
-# Privacy and safety
+# Privacy and security
 
-Use a reviewed copy of index.html. The offline edition contains no analytics or remote dependencies. Only source links open external sites. Calculations run in the browser. A host site may use its own analytics.
+The calculator runs in your browser. It does not send your inputs to a server, save profiles, or require access to accounts, API keys or customer records. Use aggregate numbers only. Your browser may restore form entries or keep a page in history.
 
-Edits are temporary unless you save or export. Local profiles are unencrypted and accessible to scripts on the same origin. Browser storage for local files can disappear or be unavailable. Export a backup, keep it private and do not use sensitive identifiers. Deleting a saved profile does not erase exported copies.
+For offline use, open a trusted copy of `index.html`. Its styles, fonts and calculations are embedded. No installation or network connection is required. Pricing, author and repository links open external websites when you choose them. The hosted website may separately log page requests.
 
-Use the optional agent prompt only with a sanitized copy and a trusted read-only agent. Disable commands, uploads and network access. A prompt is not a sandbox. Cloud agents may send data to their provider. Never paste source files, tokens or customer records. Check generated numbers before relying on them.
+## Report a problem
 
-Report security issues privately via GitHub rather than posting real financial information or secrets in an issue.
+Report vulnerabilities privately through GitHub's security reporting feature if available. Do not post sensitive information in public issues. Use fictional numbers and remove personal details, credentials and local file paths from screenshots or examples.
